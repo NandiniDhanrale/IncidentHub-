@@ -28,6 +28,11 @@ with sync_playwright() as p:
     expect(firefighter.locator(".header-actions .badge")).to_have_text("Live",timeout=15000)
     print("Mobile-emulated onboarding:",round(time.monotonic()-start,2),"seconds")
     expect(owner.locator(".participants-list").get_by_text("Crew Alpha",exact=True)).to_be_visible(timeout=10000)
+    # Manual coordinate-grid mode must remain usable without any external tile provider.
+    if owner.get_by_role("button",name="Hide basemap").is_visible():
+        owner.get_by_role("button",name="Hide basemap").click()
+    expect(owner.get_by_role("button",name="Show basemap")).to_be_visible()
+    expect(owner.locator(".map-grid-notice")).to_be_visible()
     owner.get_by_role("button",name="✚ Point",exact=True).click()
     owner.get_by_role("textbox",name="Annotation title").fill("Medical staging")
     owner.get_by_label("Annotation category").select_option("Medical staging")
