@@ -59,16 +59,18 @@ def filtered(s,p,history):
 def snapshot(c,incident,raw):
     s,seq,p=auth(c,incident,raw)
     # Limit current timeline query separately from full historical review.
-    history=db.events(c,incident,max(0,seq-250))
+    history=db.recent_events(c,incident,seq,limit=100)
     return {"state":filtered(s,p,history),"seq":seq,"me":p["id"],"server_time":db.now()}
 
 async def simulator_loop():
     while True:
         await asyncio.sleep(3)
         try:
+            # An idle service must not keep the free external database awake.
+            ids=[incident for incident,signals in listeners.items() if signals]
+            if not ids: continue
             async with LOCK:
                 with db.connection() as c:
-                    ids=[r["id"] for r in db.q(c,"SELECT id FROM incidents").fetchall()]
                     changed=[]
                     for incident in ids:
                         s,seq=db.load(c,incident,lock=True)

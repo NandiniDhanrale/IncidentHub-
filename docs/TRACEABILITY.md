@@ -26,7 +26,7 @@ This is a paraphrased engineering matrix. Status means code present; it does **n
 | FR-5.3 | Closed record access only, mutations rejected | API test |
 
 ## Scenario checklist (34)
-All workflows are provided by the same workspace. Each requires independent demonstration; API tests cover representative interactions, not all scenarios individually.
+All workflows are provided by the same workspace. Each requires independent demonstration; eight grouped automated tests in tests/test_prd_scenarios.py exercise the underlying API/store behavior of the scenario groups. Browser coverage and real-world verification limits are detailed in VERIFICATION.md.
 
 | ID | Proposed verification interaction |
 |---|---|

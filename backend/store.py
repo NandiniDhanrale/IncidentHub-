@@ -73,6 +73,12 @@ def events(c, incident, after=0, before=None):
     return [{"seq":r["seq"],"at":r["at"],"kind":r["kind"],"actor":r["actor"],**dec(r["data"])}
             for r in q(c,sql+" ORDER BY seq",args).fetchall()]
 
+def recent_events(c,incident,seq,limit=100):
+    # Preserve the catch-up timeline without repeatedly transferring telemetry history.
+    projection = "jsonb_build_object('audience',data->'audience','details',data->'details') AS data" if PG else "data"
+    rows=q(c,"SELECT seq,at,kind,actor,"+projection+" FROM events WHERE incident=? AND seq<=? AND kind<>? ORDER BY seq DESC LIMIT ?",(incident,seq,"simulator.sample",limit)).fetchall()
+    return [{"seq":r["seq"],"at":r["at"],"kind":r["kind"],"actor":r["actor"],"audience":dec(r["data"]).get("audience"),"details":dec(r["data"]).get("details",{})} for r in reversed(rows)]
+
 def issue_session(c, incident, participant):
     t=token()
     q(c,"INSERT INTO sessions VALUES (?,?,?)",(digest(t),incident,participant))
