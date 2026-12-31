@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState,useCallback} from 'react'
 import {createRoot} from 'react-dom/client'
-import {api,authenticatedFetch,getSnapshot,wsURL} from './api'
+import {api,authenticatedFetch,getSnapshot,wsURL,waitForBackend} from './api'
 import type {Session,Snapshot,State,Drone,Message,Observation,EventItem,Send,Freshness} from './types'
 import {freshness,fmt,age} from './types'
 import {IncidentMap} from './Map'
@@ -12,12 +12,20 @@ function Badge({value}:{value:string}){return <span className={'badge '+value.to
 function Brand(){return <div className="brand"><span className="logo">✦</span><div>Incident<span>Hub</span><small>INCIDENT RESPONSE</small></div></div>}
 function Entry({onSession}:{onSession:(s:Session)=>void}){
  const join=location.pathname.startsWith('/join/'),invitation=decodeURIComponent(location.pathname.split('/')[2]||'')
- const [title,setTitle]=useState(''),[name,setName]=useState(''),[description,setDescription]=useState(''),[kind,setKind]=useState('Industrial incident'),[latitude,setLatitude]=useState('18.5671'),[longitude,setLongitude]=useState('73.9131'),[team,setTeam]=useState(teams[0]),[error,setError]=useState(''),[busy,setBusy]=useState(false)
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{const s=await api<Session>(join?'/join':'/incidents','POST',join?{invitation,name,team}:{title,name,description,kind,center:[Number(latitude),Number(longitude)]});onSession(s)}catch(e){setError(String(e instanceof Error?e.message:e))}finally{setBusy(false)}}
+ const [title,setTitle]=useState(''),[name,setName]=useState(''),[description,setDescription]=useState(''),[kind,setKind]=useState('Industrial incident'),[latitude,setLatitude]=useState('18.5671'),[longitude,setLongitude]=useState('73.9131'),[team,setTeam]=useState(teams[0]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[progress,setProgress]=useState('')
+ async function submit(e:React.FormEvent){
+  e.preventDefault();if(busy)return;setBusy(true);setError('')
+  try{
+   await waitForBackend(setProgress)
+   setProgress(join?'Joining incident…':'Creating incident…')
+   const s=await api<Session>(join?'/join':'/incidents','POST',join?{invitation,name,team}:{title,name,description,kind,center:[Number(latitude),Number(longitude)]});onSession(s)
+  }catch(e){setError(e instanceof TypeError?'The connection was interrupted while submitting. Check your network and try again.':String(e instanceof Error?e.message:e))}
+  finally{setBusy(false);setProgress('')}
+ }
  return <div className="entry"><aside className="entry-aside"><Brand/><div className="entry-copy"><div className="eyebrow"><i className="dot live"/> SHARED INCIDENT WORKSPACE</div><h1>One incident.<br/>One operational picture.</h1><p>Coordinate responders, share observations and follow simulated aerial information in one browser-based workspace.</p><div className="entry-map"><div className="radar"><div className="ring r1"/><div className="ring r2"/><div className="ring r3"/><div className="radar-sweep"/><span>✦</span><i className="ping p1"/><i className="ping p2"/><i className="ping p3"/></div><div className="entry-map-label">INCIDENT WORKSPACE · DEMONSTRATION</div></div></div><small>Demonstration environment · Not for real emergency use</small></aside><main className="entry-main"><div className="entry-card"><Brand/><h2>{join?'Join incident':'Start an incident'}</h2><p>{join?'Enter your name and team to join. No account or installation required.':'Create a shared incident workspace and invite your responders.'}</p><form onSubmit={submit}>
  {!join&&<><label>Incident name<input value={title} onChange={e=>setTitle(e.target.value)} required maxLength={100} placeholder="e.g. Industrial site fire"/></label><label>Incident type<select value={kind} onChange={e=>setKind(e.target.value)}>{['Industrial incident','Search and rescue','Flood response','Infrastructure incident','Other'].map(k=><option key={k}>{k}</option>)}</select></label><label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="Brief operational context"/></label><div className="form-row"><label>Latitude<input type="number" step="any" min="-90" max="90" value={latitude} onChange={e=>setLatitude(e.target.value)} required/></label><label>Longitude<input type="number" step="any" min="-180" max="180" value={longitude} onChange={e=>setLongitude(e.target.value)} required/></label></div></>}
  <label>Your name<input value={name} onChange={e=>setName(e.target.value)} required maxLength={80} placeholder="Display name"/></label>{join&&<label>Team<select value={team} onChange={e=>setTeam(e.target.value)}>{teams.map(t=><option key={t}>{t}</option>)}</select></label>}
- {error&&<div className="error" role="alert">{error}</div>}<button className="primary wide" disabled={busy}>{busy?'Connecting…':join?'Join live incident':'Create incident →'}</button>
+ {error&&<div className="error" role="alert">{error}</div>}{busy&&<p role="status" aria-live="polite">{progress}</p>}<button className="primary wide" disabled={busy}>{busy?'Connecting…':join?'Join live incident':'Create incident →'}</button>
  {!join&&<button type="button" onClick={()=>{setTitle('Riverside Industrial Incident');setName('Operations Lead');setDescription('Fictional exercise: shared operational coordination at an industrial site.')}}>Fill demonstration details</button>}
  </form></div></main></div>
 }
