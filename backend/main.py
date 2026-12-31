@@ -32,6 +32,9 @@ def auth(c, incident, raw, write=False, owner=False):
     s,seq=db.load(c,incident,lock=write)
     row=db.session(c,raw,incident)
     if not s or not row: fail(403,"Invalid incident access")
+    if row["participant"].startswith("reviewer:"):
+        if s["status"]!="closed" or write or owner: fail(403,"Read-only reviewer access")
+        return s,seq,{"id":row["participant"],"name":"Reviewer","internal":True,"owner":False,"reviewer":True}
     p=s["participants"].get(row["participant"])
     if not p: fail(403,"Invalid participant")
     if p.get("left_at") and not p.get("internal"): fail(403,"Participant has left")
@@ -308,6 +311,17 @@ def media(incident:str,key:str,raw:str=Depends(bearer)):
         r=db.q(c,"SELECT * FROM media WHERE incident=? AND id=?",(incident,key)).fetchone()
         if not r: fail(404,"Attachment missing")
         return Response(base64.b64decode(r["body"]),media_type=r["mime"],headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"})
+
+@app.post("/api/v1/incidents/{incident}/review-access")
+async def grant_review(incident:str,raw:str=Depends(bearer)):
+    # Review credentials are access metadata, never a mutation of the closed record.
+    async with LOCK:
+        with db.connection() as c:
+            s,_,p=auth(c,incident,raw)
+            if not p.get("internal") or p.get("reviewer") or s["status"]!="closed": fail(403,"Operator-only closed review grant")
+            reviewer="reviewer:"+uid()
+            raw_review=db.issue_session(c,incident,reviewer)
+    return {"incident":incident,"me":reviewer,"token":raw_review}
 
 @app.get("/api/v1/incidents/{incident}/review")
 def review(incident:str,at:int|None=None,raw:str=Depends(bearer)):

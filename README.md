@@ -43,7 +43,7 @@ Open http://localhost:5173. Database storage is persistent via a Docker volume. 
 8. Join with a late participant and inspect the current brief, map, messages, observations and timeline.
 9. Close the incident. External sessions and invitations stop working. The owner sees the read-only timeline and can select an earlier event to reconstruct state.
 
-Browser sessions are temporary and tab-scoped. Closing a tab loses its session credential; keep the owner tab/session open for reviewer access. No permanent accounts.
+Browser sessions are temporary and tab-scoped. After closure, click **Share review** as operator to generate a private, reusable read-only link for an authorized reviewer. Save that link securely before closing your owner tab. No permanent accounts.
 
 ## Cloud deployment
 

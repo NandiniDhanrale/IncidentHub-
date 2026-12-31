@@ -165,3 +165,15 @@ def test_simulator_independent_source_clocks():
     state["drones"]["drone-1"]["mode"]="normal"
     state["drones"]=sim.sample(state,151)
     assert state["drones"]["drone-1"]["telemetry_at"]==151
+
+def test_separate_review_grant(client):
+    owner=create(client); external=join(client,owner)
+    assert client.post(path(owner,"review-access"),headers=headers(owner)).status_code==403
+    assert command(client,owner,"close").status_code==200
+    assert client.post(path(owner,"review-access"),headers=headers(external)).status_code==403
+    r=client.post(path(owner,"review-access"),headers=headers(owner))
+    assert r.status_code==200
+    reviewer=r.json()
+    assert client.get(path(reviewer,"review"),headers=headers(reviewer)).status_code==200
+    assert command(client,reviewer,"message",{"text":"Forbidden","target":"all"}).status_code==403
+    assert client.post(path(reviewer,"review-access"),headers=headers(reviewer)).status_code==403

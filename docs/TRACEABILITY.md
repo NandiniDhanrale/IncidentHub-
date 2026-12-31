@@ -10,19 +10,19 @@ This is a paraphrased engineering matrix. Status means code present; it does **n
 | FR-1.4 | WebSocket presence, leave, reconnection, participant list | API WebSocket test |
 | FR-1.5 | Owner closes; external sessions rejected | API and WS tests |
 | FR-1.6 | Scoped token validation on REST, WS and media | API tests |
-| FR-2.1 | Incident header, timer and status | UI build; browser validation pending |
+| FR-2.1 | Incident header, timer and status | Browser smoke test: status and elapsed display |
 | FR-2.2 | GPS or clearly labeled demo positions, movement timestamp | API test; GPS validation pending |
-| FR-2.3 | Drone position, camera heading cone and synthetic view | API test; UI validation pending |
+| FR-2.3 | Drone position, camera heading cone and synthetic view | Browser smoke and API test |
 | FR-2.4 | Shared shapes/boundary revision history | API test |
 | FR-3.1 | Common adapter, two synthetic sources | API test; official simulator unavailable |
-| FR-3.2 | Drone panel telemetry, position, frame, warning, ages | API test; rendered view pending |
+| FR-3.2 | Drone panel telemetry, position, frame, warning, ages | Browser smoke and API test |
 | FR-3.3 | Flexible telemetry keys | API test |
 | FR-4.1 | Contextual observations and authenticated media | API test |
 | FR-4.2 | Broadcast, direct, team, urgent, delivery and acknowledgement | API test |
 | FR-4.3 | GeoJSON point, line, polygon, contextual references | API test |
 | FR-4.4 | Frozen annotation revision and recipient context | API test |
 | FR-5.1 | Situation brief plus map/messages/requests/timeline | API late-join test; comprehension pending |
-| FR-5.2 | Append event log; sequence-based historical reconstruction | API test |
+| FR-5.2 | Append event log; sequence-based historical reconstruction and separate review grant | API test |
 | FR-5.3 | Closed record access only, mutations rejected | API test |
 
 ## Scenario checklist (34)
